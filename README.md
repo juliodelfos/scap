@@ -37,7 +37,7 @@ The built binary is written to `./.build/release/scap`. Place it anywhere on you
 
 ## Usage
 
-### Record　to File
+### Record to File
 
 ```bash
 scap
