@@ -31,6 +31,7 @@ final class LiveStatusLine {
     typealias MessageWriter = (String) -> Void
     typealias VoidWriter = () -> Void
     typealias ClearLineWriter = (Int) -> Void
+    typealias CursorVisibilityWriter = (Bool) -> Void
 
     private let stopHint = "Ctrl+C to stop"
     private let pulseFrames = ["●", "○"]
@@ -45,6 +46,7 @@ final class LiveStatusLine {
     private var timer: (any LiveStatusTimer)?
     private let lineWriter: LineWriter
     private let clearLineWriter: ClearLineWriter
+    private let cursorVisibilityWriter: CursorVisibilityWriter
     private let finalMessageWriter: MessageWriter
     private let flushWriter: VoidWriter
 
@@ -63,6 +65,8 @@ final class LiveStatusLine {
         timerFactory: @escaping TimerFactory = LiveStatusLine.makeTimer,
         lineWriter: @escaping LineWriter = LiveStatusLine.writeStatusLine,
         clearLineWriter: @escaping ClearLineWriter = LiveStatusLine.clearStatusLine,
+        cursorVisibilityWriter: @escaping CursorVisibilityWriter = LiveStatusLine
+            .writeCursorVisibility,
         finalMessageWriter: @escaping MessageWriter = LiveStatusLine.writeFinalMessage,
         flushWriter: @escaping VoidWriter = LiveStatusLine.flushStderr,
     ) {
@@ -73,6 +77,7 @@ final class LiveStatusLine {
         self.terminalWidthProvider = terminalWidthProvider
         self.lineWriter = lineWriter
         self.clearLineWriter = clearLineWriter
+        self.cursorVisibilityWriter = cursorVisibilityWriter
         self.finalMessageWriter = finalMessageWriter
         self.flushWriter = flushWriter
         updateQueue.setSpecific(key: stateQueueKey, value: ())
@@ -80,6 +85,7 @@ final class LiveStatusLine {
         timer = timerFactory(updateQueue) { [weak self] in
             self?.render()
         }
+        cursorVisibilityWriter(false)
         timer?.resume()
     }
 
@@ -115,6 +121,7 @@ final class LiveStatusLine {
         isStopped = true
         timer?.cancel()
         clearCurrentLine()
+        cursorVisibilityWriter(true)
         if let finalMessage {
             finalMessageWriter(finalMessage)
         }
@@ -189,6 +196,10 @@ final class LiveStatusLine {
 
     private static func writeFinalMessage(_ message: String) {
         fputs("\(message)\n", Darwin.stderr)
+    }
+
+    private static func writeCursorVisibility(_ isVisible: Bool) {
+        fputs(isVisible ? "\u{001B}[?25h" : "\u{001B}[?25l", Darwin.stderr)
     }
 
     private static func flushStderr() {

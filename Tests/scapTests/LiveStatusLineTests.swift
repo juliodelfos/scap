@@ -9,6 +9,7 @@ struct LiveStatusLineTests {
         let timer = TestLiveStatusTimer()
         let renderedLines = Locked<[String]>([])
         let clearedRowCounts = Locked<[Int]>([])
+        let cursorVisibility = Locked<[Bool]>([])
         let levels = Locked<[Float]>([1.0, 0.0])
         let currentDates = Locked<[Date]>([
             Date(timeIntervalSinceReferenceDate: 65),
@@ -38,10 +39,14 @@ struct LiveStatusLineTests {
             clearLineWriter: { rowCount in
                 clearedRowCounts.withLock { $0.append(rowCount) }
             },
+            cursorVisibilityWriter: { isVisible in
+                cursorVisibility.withLock { $0.append(isVisible) }
+            },
         )
 
         #expect(statusLine != nil)
         #expect(timer.resumeCallCount == 1)
+        #expect(cursorVisibility.value == [false])
 
         timer.fire()
         terminalWidth.withLock { $0 = 20 }
@@ -64,6 +69,7 @@ struct LiveStatusLineTests {
     func `timer clears a single row when terminal widens and cursor line reflows`() {
         let timer = TestLiveStatusTimer()
         let clearedRowCounts = Locked<[Int]>([])
+        let cursorVisibility = Locked<[Bool]>([])
         let levels = Locked<[Float]>([1.0, 0.0])
         let currentDates = Locked<[Date]>([
             Date(timeIntervalSinceReferenceDate: 65),
@@ -91,6 +97,9 @@ struct LiveStatusLineTests {
             clearLineWriter: { rowCount in
                 clearedRowCounts.withLock { $0.append(rowCount) }
             },
+            cursorVisibilityWriter: { isVisible in
+                cursorVisibility.withLock { $0.append(isVisible) }
+            },
         )
 
         #expect(statusLine != nil)
@@ -100,6 +109,7 @@ struct LiveStatusLineTests {
         timer.fire()
 
         #expect(clearedRowCounts.value == [1, 1])
+        #expect(cursorVisibility.value == [false])
     }
 
     @Test
@@ -107,6 +117,7 @@ struct LiveStatusLineTests {
         let timer = TestLiveStatusTimer()
         let renderedLines = Locked<[String]>([])
         let clearedRowCounts = Locked<[Int]>([])
+        let cursorVisibility = Locked<[Bool]>([])
         let finalMessages = Locked<[String]>([])
         let flushCount = Locked<Int>(0)
 
@@ -124,6 +135,9 @@ struct LiveStatusLineTests {
             clearLineWriter: { rowCount in
                 clearedRowCounts.withLock { $0.append(rowCount) }
             },
+            cursorVisibilityWriter: { isVisible in
+                cursorVisibility.withLock { $0.append(isVisible) }
+            },
             finalMessageWriter: { message in
                 finalMessages.withLock { $0.append(message) }
             },
@@ -140,6 +154,7 @@ struct LiveStatusLineTests {
         #expect(renderedLines.value.count == 1)
         #expect(timer.cancelCallCount == 1)
         #expect(clearedRowCounts.value == [1, 2])
+        #expect(cursorVisibility.value == [false, true])
         #expect(finalMessages.value == ["Finished"])
         #expect(flushCount.value == 1)
     }
