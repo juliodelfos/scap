@@ -10,7 +10,7 @@ A command-line tool for recording system audio on macOS.
 ### Install Script
 
 ```bash
-curl -fsSL https://github.com/skw398/scap/releases/download/1.0.0/install.sh | bash
+curl -fsSL https://github.com/skw398/scap/releases/download/1.0.1/install.sh | bash
 ```
 
 ### Other Options
@@ -18,7 +18,7 @@ curl -fsSL https://github.com/skw398/scap/releases/download/1.0.0/install.sh | b
 <details>
 <summary>Download Binary Manually</summary>
 
-Download [scap.zip](https://github.com/skw398/scap/releases/download/1.0.0/scap.zip), extract it, and place `scap` anywhere on your `PATH` (e.g. `/usr/local/bin`).
+Download [scap.zip](https://github.com/skw398/scap/releases/download/1.0.1/scap.zip), extract it, and place `scap` anywhere on your `PATH` (e.g. `/usr/local/bin`).
 
 </details>
 

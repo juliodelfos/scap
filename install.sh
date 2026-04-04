@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO="skw398/scap"
-RELEASE_TAG="1.0.0"
+RELEASE_TAG="1.0.1"
 DEFAULT_BIN_DIR="${HOME}/.local/bin"
 
 BIN_DIR="${SCAP_INSTALL_DIR:-$DEFAULT_BIN_DIR}"

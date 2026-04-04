@@ -23,7 +23,7 @@ struct CommandLineUsageError: LocalizedError {
 }
 
 enum CommandLineInterface {
-    static let version = "1.0.0"
+    static let version = "1.0.1"
 
     static func parse(arguments: [String]) throws -> ScapCommand {
         guard let firstArgument = arguments.first else {
