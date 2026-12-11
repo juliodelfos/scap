@@ -5,6 +5,10 @@ import Foundation
 import Synchronization
 
 final class SampleConverter {
+    private final class InputState: Sendable {
+    let provided = Mutex(false)
+    }
+    
     private struct FormatKey: Equatable {
         let sampleRate: Double
         let channels: UInt32
@@ -92,11 +96,11 @@ final class SampleConverter {
             return nil
         }
 
-        let didProvideInput = Mutex(false)
+        let didProvideInput = InputState()
         var conversionError: NSError?
         let status = converter.convert(to: outputBuffer, error: &conversionError) {
             _, outputStatus in
-            let shouldProvideInput = didProvideInput.withLock { state in
+            let shouldProvideInput = didProvideInput.provided.withLock { state in
                 guard !state else { return false }
                 state = true
                 return true
